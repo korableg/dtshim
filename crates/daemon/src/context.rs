@@ -8,6 +8,7 @@ pub(crate) struct Ctx {
     pub(crate) token: Option<String>,
     pub(crate) policy: Policy,
     pub(crate) volumes: Volumes,
+    pub(crate) debug: bool,
 }
 
 impl Ctx {
@@ -44,6 +45,7 @@ mod tests {
                 token: expected.map(str::to_owned),
                 policy: Policy::default(),
                 volumes: Volumes::default(),
+                debug: false,
             };
             assert_eq!(
                 context.authenticates(provided),
@@ -62,6 +64,7 @@ mod tests {
             token: None,
             policy: Policy::new(Some(&path)).unwrap(),
             volumes: Volumes::new(vec!["/host:/app".parse().unwrap()]).unwrap(),
+            debug: false,
         };
         let request = Start {
             token: Some("/app/token".into()),
@@ -93,6 +96,7 @@ mod tests {
             token: None,
             policy: Policy::default(),
             volumes: Volumes::default(),
+            debug: false,
         };
         let error = context
             .prepare(Start {

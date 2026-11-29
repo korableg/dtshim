@@ -44,6 +44,7 @@ async fn run(cli: Cli) -> Result<()> {
         token: cli.token,
         policy: Policy::new(cli.policy.as_deref())?,
         volumes: volume::Volumes::new(cli.volume_mapping)?,
+        debug: cli.debug,
     });
     match cli.transport {
         Transport::Tcp => {
@@ -82,6 +83,7 @@ mod tests {
             socket: None,
             policy: None,
             volume_mapping: vec![],
+            debug: false,
         }
     }
 

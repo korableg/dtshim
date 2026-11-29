@@ -1,5 +1,9 @@
 [package]
-name = "daemon"
+name = "dtshimd"
+description = "Host daemon that executes commands forwarded by the dtshim client"
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
 edition.workspace = true
 version.workspace = true
 authors.workspace = true
@@ -11,8 +15,8 @@ path = "src/main.rs"
 [dependencies]
 anyhow.workspace = true
 clap.workspace = true
-tokio.workspace = true
-tokio-util.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "net", "process", "rt", "signal", "time"] }
+tokio-util = { workspace = true, features = ["codec", "rt"] }
 serde.workspace = true
 serde-saphyr = { version = "2.1", default-features = false, features = ["deserialize", "garde"] }
 garde = { version = "0.23", default-features = false, features = ["derive", "regex"] }
@@ -21,7 +25,7 @@ regex = "1"
 
 dtshim-core.workspace = true
 tempfile = "3"
-futures = "0.3.34"
+futures-util.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }

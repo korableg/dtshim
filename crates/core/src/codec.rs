@@ -15,6 +15,12 @@ impl PostcardCodec {
     }
 }
 
+impl Default for PostcardCodec {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Decoder for PostcardCodec {
     type Item = Message;
     type Error = io::Error;

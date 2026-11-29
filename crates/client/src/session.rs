@@ -5,7 +5,7 @@ use dtshim_core::{
     codec::PostcardCodec,
     model::{Message, Start},
 };
-use futures::{SinkExt, StreamExt};
+use futures_util::{SinkExt, StreamExt};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio_util::codec::{FramedRead, FramedWrite};
 

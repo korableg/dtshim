@@ -2,7 +2,7 @@ use std::{
     io::{self, ErrorKind},
     net::Ipv4Addr,
     os::unix::fs::PermissionsExt,
-    path::PathBuf,
+    path::{Path, PathBuf},
 };
 
 use anyhow::{Context, Result, bail};
@@ -90,11 +90,15 @@ impl Drop for UnixSocket {
     }
 }
 
+fn unix_socket_address(path: &Path) -> Result<String> {
+    Ok(path.to_str().context("invalid socket path")?.into())
+}
+
 impl SocketListener for UnixSocket {
     type Stream = UnixStream;
 
     fn address(&self) -> Result<String> {
-        Ok(self.path.to_str().context("invalid socket path")?.into())
+        unix_socket_address(&self.path)
     }
 
     async fn accept(&self) -> io::Result<Self::Stream> {
@@ -105,8 +109,8 @@ impl SocketListener for UnixSocket {
 #[cfg(test)]
 mod tests {
     use std::{
-        ffi::OsString,
-        os::unix::{ffi::OsStringExt, fs::FileTypeExt},
+        ffi::OsStr,
+        os::unix::{ffi::OsStrExt, fs::FileTypeExt},
         time::Duration,
     };
 
@@ -178,7 +182,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn unix_reports_invalid_paths_and_does_not_replace_existing_files() {
+    async fn unix_bind_rejects_occupied_paths_and_missing_directories() {
         let directory = tempfile::tempdir_in("/tmp").unwrap();
         let path = directory.path().join("occupied");
         std::fs::write(&path, "keep me").unwrap();
@@ -189,10 +193,13 @@ mod tests {
         );
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "keep me");
         assert!(UnixSocket::bind(Some(directory.path().join("missing/socket"))).is_err());
-        let non_utf8 = directory.path().join(OsString::from_vec(vec![255]));
-        let socket = UnixSocket::bind(Some(non_utf8)).unwrap();
+    }
+
+    #[test]
+    fn unix_address_rejects_non_utf8_paths() {
+        let path = Path::new(OsStr::from_bytes(b"\xff"));
         assert_eq!(
-            socket.address().unwrap_err().to_string(),
+            unix_socket_address(path).unwrap_err().to_string(),
             "invalid socket path"
         );
     }
