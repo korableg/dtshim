@@ -2,7 +2,7 @@ use std::{os::unix::process::ExitStatusExt, process::Stdio, sync::Arc, time::Dur
 
 use anyhow::{Context, Result, bail};
 use dtshim_core::{codec::PostcardCodec, model::Message};
-use futures::{SinkExt, StreamExt};
+use futures_util::{SinkExt, StreamExt};
 use tokio::{
     io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt},
     process::{Child, Command},
@@ -26,6 +26,7 @@ where
     S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
 {
     let volumes = &context.volumes;
+    let debug = context.debug;
     let mut child: Option<Child> = None;
 
     let result = {
@@ -62,7 +63,11 @@ where
                     return Ok(());
                 }
             };
-            eprintln!("start: {:?} {:?}", &start.command, &start.args);
+            if debug {
+                eprintln!("start: {:?} {:?}", start.command, start.args);
+            } else {
+                eprintln!("start: {:?}", start.command);
+            }
             child = match Command::new(&start.command)
                 .args(&start.args)
                 .envs(start.env)
@@ -95,7 +100,7 @@ where
                 while let Some(msg) = rx.next().await {
                     match msg.context("failed to receive client message")? {
                         Message::Stdin(data) => {
-                            if !data.is_empty() {
+                            if debug && !data.is_empty() {
                                 eprintln!("stdin: {:?}", String::from_utf8_lossy(&data));
                             }
                             let Some(pipe) = stdin.as_mut() else {
@@ -112,10 +117,12 @@ where
                                 stdin.take();
                             } else if eof {
                                 stdin.take();
-                                eprintln!("stdin: closed");
+                                if debug {
+                                    eprintln!("stdin: closed");
+                                }
                             }
                         }
-                        other => bail!("unexpected message from client: {other:?}"),
+                        other => bail!("unexpected message from client: {}", other.kind()),
                     }
                 }
                 bail!("client disconnected")
@@ -133,12 +140,16 @@ where
                             match result.context("failed to read child stdout")? {
                                 0 => {
                                     stdout_done = true;
-                                    eprintln!("stdout: closed");
+                                    if debug {
+                                        eprintln!("stdout: closed");
+                                    }
                                     let data = stdout_mapper.finish();
                                     (!data.is_empty()).then_some(Message::Stdout(data))
                                 }
                                 n => {
-                                    eprintln!("stdout: {:?}", String::from_utf8_lossy(&out_buf[..n]));
+                                    if debug {
+                                        eprintln!("stdout: {:?}", String::from_utf8_lossy(&out_buf[..n]));
+                                    }
                                     let data = stdout_mapper.push(&out_buf[..n]);
                                     (!data.is_empty()).then_some(Message::Stdout(data))
                                 }
@@ -149,12 +160,16 @@ where
                             match result.context("failed to read child stderr")? {
                                 0 => {
                                     stderr_done = true;
-                                    eprintln!("stderr: closed");
+                                    if debug {
+                                        eprintln!("stderr: closed");
+                                    }
                                     let data = stderr_mapper.finish();
                                     (!data.is_empty()).then_some(Message::Stderr(data))
                                 }
                                 n => {
-                                    eprintln!("stderr: {:?}", String::from_utf8_lossy(&err_buf[..n]));
+                                    if debug {
+                                        eprintln!("stderr: {:?}", String::from_utf8_lossy(&err_buf[..n]));
+                                    }
                                     let data = stderr_mapper.push(&err_buf[..n]);
                                     (!data.is_empty()).then_some(Message::Stderr(data))
                                 }
@@ -206,24 +221,25 @@ where
         tokio::select! {
             biased;
             _ = cancellation.cancelled() => {
-                eprintln!("cancelled");
+                if debug {
+                    eprintln!("cancelled");
+                }
                 Ok(())
             },
             result = connection => result,
         }
     };
 
-    if let Some(child) = child.as_mut() {
-        if let Err(err) = child
+    if let Some(child) = child.as_mut()
+        && let Err(err) = child
             .kill()
             .await
             .context("failed to terminate child process")
-        {
-            if result.is_ok() {
-                return Err(err);
-            }
-            eprintln!("{err:#}");
+    {
+        if result.is_ok() {
+            return Err(err);
         }
+        eprintln!("{err:#}");
     }
 
     result
@@ -274,6 +290,7 @@ mod tests {
             token: token.map(str::to_owned),
             policy: Policy::default(),
             volumes: Volumes::default(),
+            debug: false,
         }
     }
 
@@ -544,7 +561,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn non_stdin_messages_after_start_end_the_session() {
+    async fn non_stdin_messages_end_the_session_without_exposing_the_payload() {
         let (mut client, _, task) = connect(context(None));
         client
             .send(Message::Start(start("printf ready; exec cat")))
@@ -558,13 +575,15 @@ mod tests {
             }
         }
         assert_eq!(ready, b"ready");
-        client.send(Message::Code(0)).await.unwrap();
+        let mut unexpected = start("echo unexpected argument");
+        unexpected.token = Some("unexpected token".into());
+        client.send(Message::Start(unexpected)).await.unwrap();
         let error = timeout(Duration::from_secs(5), task)
             .await
             .unwrap()
             .unwrap()
             .unwrap_err();
-        assert_eq!(error.to_string(), "unexpected message from client: Code(0)");
+        assert_eq!(error.to_string(), "unexpected message from client: Start");
     }
 
     #[tokio::test]

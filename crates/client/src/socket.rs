@@ -117,7 +117,7 @@ mod tests {
     fn unix_preserves_the_path_and_rejects_missing_empty_and_tcp_options() {
         for path in ["relative.sock", "/tmp/socket with spaces"] {
             assert!(
-                matches!(Endpoint::new(Transport::Unix, None, Some(path.into())).unwrap(), Endpoint::Unix(actual) if actual == PathBuf::from(path))
+                matches!(Endpoint::new(Transport::Unix, None, Some(path.into())).unwrap(), Endpoint::Unix(actual) if actual == PathBuf::from(&path))
             );
         }
         for (address, path, expected) in [

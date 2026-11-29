@@ -59,16 +59,29 @@ async fn unix() {
 }
 
 #[tokio::test]
-async fn tcp() {
-    let mut daemon = tokio::process::Command::new(cargo_bin("dtshimd"))
+async fn tcp_logs_command_and_status_by_default() {
+    check_tcp_logging(false).await;
+}
+
+#[tokio::test]
+async fn tcp_debug_logs_command_arguments_and_stream_contents() {
+    check_tcp_logging(true).await;
+}
+
+async fn check_tcp_logging(debug: bool) {
+    let mut daemon = tokio::process::Command::new(cargo_bin("dtshimd"));
+    daemon
         .env_clear()
         .env("PATH", "/usr/bin:/bin")
         .args(["--transport", "tcp", "--token", TOKEN])
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .kill_on_drop(true)
-        .spawn()
-        .unwrap();
+        .stderr(Stdio::piped())
+        .kill_on_drop(true);
+    if debug {
+        daemon.arg("--debug");
+    }
+    let mut daemon = daemon.spawn().unwrap();
     let mut stdout = BufReader::new(daemon.stdout.take().unwrap()).lines();
     let address = timeout(TIMEOUT, stdout.next_line())
         .await
@@ -84,19 +97,47 @@ async fn tcp() {
         .env("DTSHIM_TRANSPORT", "tcp")
         .env("DTSHIM_TOKEN", TOKEN)
         .env("DTSHIM_TCP_ADDR", address)
-        .env("DTSHIM_TEST_ENV", "env value")
+        .env("DTSHIM_TEST_ENV", "env value~")
+        .env("DTSHIM_TEST_ERR", "stderr value^")
         .arg("-c")
-        .arg(r#"read -r input; printf '%s|%s|%s\n' "$input" "$1" "$DTSHIM_TEST_ENV"; printf 'stderr\n' >&2; exit 7"#)
+        .arg(r#"read -r input; printf '%s|%s|%s\n' "$input" "$1" "$DTSHIM_TEST_ENV"; printf '%s\n' "$DTSHIM_TEST_ERR" >&2; exit 7"#)
         .arg("sh")
         .arg("arg with spaces")
-        .write_stdin("stdin\n")
+        .write_stdin("stdin value@\n")
         .timeout(TIMEOUT)
         .assert()
         .code(7)
-        .stdout("stdin|arg with spaces|env value\n")
-        .stderr("stderr\n");
+        .stdout("stdin value@|arg with spaces|env value~\n")
+        .stderr("stderr value^\n");
 
-    daemon.kill().await.unwrap();
+    daemon.start_kill().unwrap();
+    let output = timeout(TIMEOUT, daemon.wait_with_output())
+        .await
+        .expect("daemon shutdown timed out")
+        .unwrap();
+    assert!(stdout.next_line().await.unwrap().is_none());
+    let logs = String::from_utf8(output.stderr).unwrap();
+    if debug {
+        assert!(
+            logs.lines().any(|line| {
+                line.starts_with("start: \"sh\" ") && line.contains("\"arg with spaces\"")
+            }),
+            "{logs}"
+        );
+    } else {
+        assert!(logs.lines().any(|line| line == "start: \"sh\""), "{logs}");
+        assert!(!logs.contains("arg with spaces"), "{logs}");
+    }
+    for (stream, marker) in [("stdin:", '@'), ("stdout:", '~'), ("stderr:", '^')] {
+        let logged = if debug {
+            logs.lines()
+                .any(|line| line.starts_with(stream) && line.contains(marker))
+        } else {
+            logs.contains(marker)
+        };
+        assert_eq!(logged, debug, "{stream} {logs}");
+    }
+    assert!(logs.lines().any(|line| line == "code: 7"), "{logs}");
 }
 
 #[tokio::test]

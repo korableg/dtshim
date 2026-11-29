@@ -49,6 +49,10 @@ creates a socket in a temporary directory.
 | Host/container path mappings | `--volume_mapping <HOST:DOCKER>` | `DTSHIM_VOLUME_MAPPING` |
 | Allowed commands policy      | `--policy <FILE>`                | `DTSHIM_POLICY`         |
 | Connection token             | `--token <TOKEN>`                | `DTSHIM_TOKEN`          |
+| Detailed logging             | `--debug`                        | —                       |
+
+The daemon logs the command name, exit code or signal, and errors to stderr.
+The `--debug` flag also logs command arguments and the contents of `stdin`, `stdout`, and `stderr`.
 
 Volume mapping replaces paths in `cwd`, `args`, `env`, `stdin`, `stdout`, and `stderr`.
 
@@ -96,6 +100,15 @@ Names in `env.host` must belong to the configured `env.allow` list; daemon inher
 `value` and `positionals` use full regex matches; `required` makes an option mandatory,
 while `repeat` permits repetitions. Restart the daemon to apply policy changes.
 
+## Install with Cargo
+
+Install the client in the container and the daemon on the host.
+
+```sh
+cargo install --locked dtshim
+cargo install --locked dtshimd
+```
+
 ## Usage example on Linux
 
 In this example, Docker Engine and the daemon run on the same Linux host,
@@ -105,11 +118,11 @@ which already has Git installed.
 
 Download the archive for your platform from [Releases](https://github.com/korableg/dtshim/releases).
 
-| Host platform       | Archive                                  |
-| ------------------- | ---------------------------------------- |
-| Linux x86_64        | `dtshim-<version>-linux-x86_64.tar.gz`     |
-| Linux ARM64         | `dtshim-<version>-linux-arm64.tar.gz`      |
-| macOS Apple Silicon | `dtshim-<version>-macos-arm64.tar.gz`      |
+| Host platform       | Archive                                |
+| ------------------- | -------------------------------------- |
+| Linux x86_64        | `dtshim-<version>-linux-x86_64.tar.gz` |
+| Linux ARM64         | `dtshim-<version>-linux-arm64.tar.gz`  |
+| macOS Apple Silicon | `dtshim-<version>-macos-arm64.tar.gz`  |
 
 `<version>` is the selected release tag, for example `v0.7.0`.
 

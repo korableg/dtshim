@@ -1,5 +1,9 @@
 [package]
-name = "client"
+name = "dtshim"
+description = "Forward commands from a container to the dtshimd host daemon"
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
 edition.workspace = true
 version.workspace = true
 authors.workspace = true
@@ -11,7 +15,10 @@ path = "src/main.rs"
 [dependencies]
 anyhow.workspace = true
 clap.workspace = true
-tokio.workspace = true
-tokio-util.workspace = true
+tokio = { workspace = true, features = ["io-std", "io-util", "macros", "net", "rt"] }
+tokio-util = { workspace = true, features = ["codec"] }
 dtshim-core.workspace = true
-futures = "0.3.34"
+futures-util.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["time"] }

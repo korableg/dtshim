@@ -45,6 +45,10 @@ ln -s /usr/local/bin/dtshim /usr/bin/git
 | Соответствия путей хоста и контейнера | `--volume_mapping <HOST:DOCKER>` | `DTSHIM_VOLUME_MAPPING` |
 | Политика разрешённых команд           | `--policy <FILE>`                | `DTSHIM_POLICY`         |
 | Токен подключения                     | `--token <TOKEN>`                | `DTSHIM_TOKEN`          |
+| Подробные логи                        | `--debug`                        | —                       |
+
+Демон пишет в stderr имя команды, код завершения или сигнал и ошибки.
+Флаг `--debug` добавляет аргументы команды и содержимое `stdin`, `stdout` и `stderr`.
 
 Volume mapping позволяет подменять пути в `cwd`, `args`, `env`, `stdin`, `stdout` и `stderr`.
 
@@ -94,6 +98,15 @@ dtshimd --policy examples/policy.yaml
 `value` и `positionals` проверяются regexp целиком; `required` делает опцию обязательной,
 `repeat` разрешает повторы. Изменения политики применяются после перезапуска демона.
 
+## Установка через Cargo
+
+Установите клиент в контейнере, а демон на хосте.
+
+```sh
+cargo install --locked dtshim
+cargo install --locked dtshimd
+```
+
 ## Пример использования на Linux
 
 В этом примере Docker Engine и демон работают на одном Linux-хосте, где уже
@@ -103,11 +116,11 @@ dtshimd --policy examples/policy.yaml
 
 Скачайте архив для своей платформы из [Releases](https://github.com/korableg/dtshim/releases).
 
-| Платформа хоста      | Архив                                    |
-| ------------------- | ---------------------------------------- |
-| Linux x86_64        | `dtshim-<version>-linux-x86_64.tar.gz`     |
-| Linux ARM64         | `dtshim-<version>-linux-arm64.tar.gz`      |
-| macOS Apple Silicon | `dtshim-<version>-macos-arm64.tar.gz`      |
+| Платформа хоста     | Архив                                  |
+| ------------------- | -------------------------------------- |
+| Linux x86_64        | `dtshim-<version>-linux-x86_64.tar.gz` |
+| Linux ARM64         | `dtshim-<version>-linux-arm64.tar.gz`  |
+| macOS Apple Silicon | `dtshim-<version>-macos-arm64.tar.gz`  |
 
 `<version>` — тег выбранного релиза, например `v0.7.0`.
 

@@ -43,6 +43,12 @@ pub(crate) struct Cli {
         help = "Map absolute host and Docker paths; repeat the flag or separate mappings with commas"
     )]
     pub(crate) volume_mapping: Vec<Volume>,
+
+    #[arg(
+        long,
+        help = "Log command arguments and stdin, stdout, and stderr contents to stderr"
+    )]
+    pub(crate) debug: bool,
 }
 
 #[cfg(test)]
@@ -67,6 +73,12 @@ mod tests {
         assert!(cli.socket.is_none());
         assert!(cli.policy.is_none());
         assert!(cli.volume_mapping.is_empty());
+    }
+
+    #[test]
+    fn debug_logging_requires_explicit_flag() {
+        assert!(!parse(&["dtshimd"]).unwrap().debug);
+        assert!(parse(&["dtshimd", "--debug"]).unwrap().debug);
     }
 
     #[test]

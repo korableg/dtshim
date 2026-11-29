@@ -19,3 +19,17 @@ pub enum Message {
     Signaled(i32),
     Failed(String),
 }
+
+impl Message {
+    pub fn kind(&self) -> &'static str {
+        match self {
+            Self::Start(_) => "Start",
+            Self::Stdin(_) => "Stdin",
+            Self::Stdout(_) => "Stdout",
+            Self::Stderr(_) => "Stderr",
+            Self::Code(_) => "Code",
+            Self::Signaled(_) => "Signaled",
+            Self::Failed(_) => "Failed",
+        }
+    }
+}

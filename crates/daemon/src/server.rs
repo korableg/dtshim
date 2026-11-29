@@ -112,6 +112,7 @@ mod tests {
             token: None,
             policy: Policy::default(),
             volumes: Volumes::default(),
+            debug: false,
         });
         let server = run(listener.as_ref(), cancellation.cancelled(), context);
         let exercise = async {
@@ -173,6 +174,7 @@ mod tests {
             token: None,
             policy: Policy::default(),
             volumes: Volumes::default(),
+            debug: false,
         });
         let exercise = async {
             while listener.listener.accepted.load(Ordering::SeqCst) == 0 {
@@ -204,6 +206,7 @@ mod tests {
             token: None,
             policy: Policy::default(),
             volumes: Volumes::default(),
+            debug: false,
         });
         timeout(
             Duration::from_secs(5),

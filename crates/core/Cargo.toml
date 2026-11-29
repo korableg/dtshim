@@ -1,11 +1,14 @@
 [package]
 name = "dtshim-core"
+description = "Shared wire protocol for the dtshim client and host daemon"
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
 edition.workspace = true
 version.workspace = true
 
 [dependencies]
 serde.workspace = true
 serde_bytes = "0.11.19"
-tokio.workspace = true
-tokio-util.workspace = true
+tokio-util = { workspace = true, features = ["codec"] }
 postcard.workspace = true
