@@ -33,8 +33,10 @@ jobs:
 
       - name: Run integration tests
         run: |
-          cargo build --locked --workspace --bins
-          cargo test --locked -p integration
+          cargo build --locked --workspace --bins --target-dir target
+          CARGO_BIN_EXE_dtshim="$PWD/target/debug/dtshim" \
+          CARGO_BIN_EXE_dtshimd="$PWD/target/debug/dtshimd" \
+            cargo test --locked -p integration
 
   publish-crates:
     name: Publish to crates.io

@@ -195,11 +195,3 @@ docker run --rm --network host \
 
 Этот TCP-пример рассчитан на Docker Engine на Linux: сеть хоста позволяет
 контейнеру подключиться к `127.0.0.1` демона.
-
-## Тесты
-
-```sh
-cargo test --locked --workspace --lib --bins
-cargo build --locked --workspace --bins
-cargo test --locked -p integration
-```

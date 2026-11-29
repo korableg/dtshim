@@ -197,11 +197,3 @@ docker run --rm --network host \
 
 This TCP example targets Docker Engine on Linux: host networking lets the
 container connect to the daemon's `127.0.0.1` address.
-
-## Tests
-
-```sh
-cargo test --locked --workspace --lib --bins
-cargo build --locked --workspace --bins
-cargo test --locked -p integration
-```
