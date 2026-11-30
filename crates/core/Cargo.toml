@@ -1,11 +1,12 @@
 [package]
 name = "dtshim-core"
-description = "Shared wire protocol for the dtshim client and host daemon"
+description = "Wire protocol shared by the dtshim client and the dtshimd host daemon (internal)"
 license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 version.workspace = true
 
 [dependencies]
