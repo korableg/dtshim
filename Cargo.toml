@@ -21,6 +21,15 @@ authors = ["Titov Dmitry <https://titovde.ru> <titov-de@yandex.ru>"]
 license = "MIT"
 repository = "https://github.com/korableg/dtshim"
 readme = "README.en.md"
+keywords = [
+    "docker",
+    "devcontainer",
+    "shim",
+    "containers",
+    "sandbox",
+    "command-forwarding",
+    "ai-agents",
+]
 
 [profile.release]
 strip = "symbols"
