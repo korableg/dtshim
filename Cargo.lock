@@ -226,7 +226,7 @@ checksum = "6184e33543162437515c2e2b48714794e37845ec9851711914eec9d308f6ebe8"
 
 [[package]]
 name = "dtshim"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "dtshim-core",
@@ -234,7 +234,7 @@ dependencies = [
 
 [[package]]
 name = "dtshim-core"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "postcard",
  "serde",
@@ -243,7 +243,7 @@ dependencies = [
 
 [[package]]
 name = "dtshimd"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -393,7 +393,7 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
 name = "integration"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "assert_cmd",
  "tempfile",
