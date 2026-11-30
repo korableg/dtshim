@@ -24,8 +24,8 @@ in the container image.
 
 The package consists of two programs:
 
-- `dtshimd` — the host daemon. Accepts requests through TCP or a Unix socket and starts processes.
-- `dtshim` — the client inside the container. Sends the command name, arguments,
+- [`dtshimd`](https://crates.io/crates/dtshimd) — the host daemon. Accepts requests through TCP or a Unix socket and starts processes.
+- [`dtshim`](https://crates.io/crates/dtshim) — the client inside the container. Sends the command name, arguments,
   environment variables, and standard input to the daemon, then returns the output
   and exit code.
 
