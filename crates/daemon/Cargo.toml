@@ -16,7 +16,7 @@ path = "src/main.rs"
 anyhow.workspace = true
 clap.workspace = true
 tokio = { workspace = true, features = ["io-util", "macros", "net", "process", "rt", "signal", "time"] }
-tokio-util = { workspace = true, features = ["codec", "rt"] }
+tokio-util = { workspace = true, features = ["codec"] }
 serde.workspace = true
 serde-saphyr = { version = "2.1", default-features = false, features = ["deserialize", "garde"] }
 garde = { version = "0.23", default-features = false, features = ["derive", "regex"] }

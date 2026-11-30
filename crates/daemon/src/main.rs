@@ -1,4 +1,5 @@
 mod cli;
+mod codec;
 mod context;
 mod policy;
 mod policy_config;

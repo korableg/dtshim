@@ -1,7 +1,7 @@
 use std::{os::unix::process::ExitStatusExt, process::Stdio, sync::Arc, time::Duration};
 
 use anyhow::{Context, Result, bail};
-use dtshim_core::{codec::PostcardCodec, model::Message};
+use dtshim_core::model::Message;
 use futures_util::{SinkExt, StreamExt};
 use tokio::{
     io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt},
@@ -13,7 +13,7 @@ use tokio_util::{
     sync::CancellationToken,
 };
 
-use crate::context::Ctx;
+use crate::{codec::PostcardCodec, context::Ctx};
 
 const START_TIMEOUT: Duration = Duration::from_secs(10);
 

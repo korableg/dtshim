@@ -7,7 +7,7 @@ use assert_cmd::{
     cargo::{CommandCargoExt, cargo_bin},
 };
 use tokio::{
-    io::{AsyncBufReadExt, BufReader},
+    io::{AsyncBufReadExt, AsyncWriteExt, BufReader},
     time::timeout,
 };
 
@@ -54,6 +54,58 @@ async fn unix() {
         .code(7)
         .stdout("stdin|arg with spaces|env value\n")
         .stderr("stderr\n");
+
+    daemon.kill().await.unwrap();
+}
+
+#[tokio::test]
+async fn client_exits_with_remote_status_while_stdin_is_open() {
+    let directory = tempfile::tempdir_in("/tmp").unwrap();
+    let socket = directory.path().join("socket");
+    let mut daemon = tokio::process::Command::new(cargo_bin("dtshimd"))
+        .env_clear()
+        .env("PATH", "/usr/bin:/bin")
+        .args(["--transport", "unix", "--socket"])
+        .arg(&socket)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+    let mut daemon_stdout = BufReader::new(daemon.stdout.take().unwrap()).lines();
+    let address = timeout(TIMEOUT, daemon_stdout.next_line())
+        .await
+        .expect("daemon readiness timed out")
+        .unwrap()
+        .expect("daemon exited before announcing its address");
+
+    let mut command = std::process::Command::new(cargo_bin("dtshim"));
+    command.arg0("sh");
+    let mut client = tokio::process::Command::from(command)
+        .env_clear()
+        .env("DTSHIM_TRANSPORT", "unix")
+        .env("DTSHIM_SOCKET_PATH", address)
+        .args([
+            "-c",
+            r#"read -r input; printf '%s' "$input"; printf 'stderr' >&2; exit 7"#,
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+    let mut stdin = client.stdin.take().unwrap();
+    stdin.write_all(b"stdin\n").await.unwrap();
+    let output = timeout(TIMEOUT, client.wait_with_output())
+        .await
+        .expect("client did not exit while its stdin was open")
+        .unwrap();
+    drop(stdin);
+
+    assert_eq!(output.status.code(), Some(7));
+    assert_eq!(output.stdout, b"stdin");
+    assert_eq!(output.stderr, b"stderr");
 
     daemon.kill().await.unwrap();
 }

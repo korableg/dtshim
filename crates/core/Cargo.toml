@@ -10,5 +10,4 @@ version.workspace = true
 [dependencies]
 serde.workspace = true
 serde_bytes = "0.11.19"
-tokio-util = { workspace = true, features = ["codec"] }
 postcard.workspace = true
