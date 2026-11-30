@@ -38,6 +38,29 @@ jobs:
           CARGO_BIN_EXE_dtshimd="$PWD/target/debug/dtshimd" \
             cargo test --locked -p integration
 
+  msrv:
+    name: Minimum supported Rust version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the declared version
+        id: declared
+        run: |
+          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -er '.packages[] | select(.name == "dtshim") | .rust_version')
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Rust
+        env:
+          MSRV: ${{ steps.declared.outputs.version }}
+        run: rustup toolchain install "$MSRV" --profile minimal
+
+      - name: Build with the declared version
+        env:
+          MSRV: ${{ steps.declared.outputs.version }}
+        run: cargo +"$MSRV" check --locked --workspace --all-targets
+
   publish-crates:
     name: Publish to crates.io
     if: github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')

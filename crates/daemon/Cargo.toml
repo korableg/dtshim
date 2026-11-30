@@ -1,17 +1,33 @@
 [package]
 name = "dtshimd"
-description = "Host daemon that executes commands forwarded by the dtshim client"
+description = "Run host commands from inside a Docker container: the host daemon"
 license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
+categories.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 version.workspace = true
 authors.workspace = true
 
 [[bin]]
 name = "dtshimd"
 path = "src/main.rs"
+
+# Prebuilt archives attached to each GitHub release hold both binaries at the top level.
+[package.metadata.binstall]
+pkg-fmt = "tgz"
+bin-dir = "{ bin }{ binary-ext }"
+
+[package.metadata.binstall.overrides.x86_64-unknown-linux-musl]
+pkg-url = "{ repo }/releases/download/v{ version }/dtshim-v{ version }-linux-x86_64.tar.gz"
+
+[package.metadata.binstall.overrides.aarch64-unknown-linux-musl]
+pkg-url = "{ repo }/releases/download/v{ version }/dtshim-v{ version }-linux-arm64.tar.gz"
+
+[package.metadata.binstall.overrides.aarch64-apple-darwin]
+pkg-url = "{ repo }/releases/download/v{ version }/dtshim-v{ version }-macos-arm64.tar.gz"
 
 [dependencies]
 anyhow.workspace = true

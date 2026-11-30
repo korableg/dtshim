@@ -1,5 +1,9 @@
 # dtshim
 
+[![Crates.io](https://img.shields.io/crates/v/dtshim.svg)](https://crates.io/crates/dtshim)
+[![CI](https://github.com/korableg/dtshim/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/korableg/dtshim/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/crates/l/dtshim.svg)](https://github.com/korableg/dtshim/blob/main/LICENSE)
+
 [English](README.en.md)
 
 `dtshim` позволяет вызывать команды из Docker-контейнера и выполнять их на хосте.

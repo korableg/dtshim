@@ -16,20 +16,14 @@ dtshim-core = { path = "crates/core", version = "=0.9.0" }
 
 [workspace.package]
 edition = "2024"
+rust-version = "1.89"
 version = "0.9.0"
 authors = ["Titov Dmitry <https://titovde.ru> <titov-de@yandex.ru>"]
 license = "MIT"
 repository = "https://github.com/korableg/dtshim"
 readme = "README.en.md"
-keywords = [
-    "docker",
-    "devcontainer",
-    "shim",
-    "containers",
-    "sandbox",
-    "command-forwarding",
-    "ai-agents",
-]
+keywords = ["docker", "devcontainer", "shim", "sandbox", "ai-agents"]
+categories = ["command-line-utilities", "virtualization", "development-tools"]
 
 [profile.release]
 strip = "symbols"
