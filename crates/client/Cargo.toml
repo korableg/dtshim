@@ -14,11 +14,4 @@ path = "src/main.rs"
 
 [dependencies]
 anyhow.workspace = true
-clap.workspace = true
-tokio = { workspace = true, features = ["io-std", "io-util", "macros", "net", "rt"] }
-tokio-util = { workspace = true, features = ["codec"] }
 dtshim-core.workspace = true
-futures-util.workspace = true
-
-[dev-dependencies]
-tokio = { workspace = true, features = ["time"] }

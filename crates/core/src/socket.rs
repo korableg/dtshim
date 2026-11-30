@@ -1,7 +1,8 @@
 use std::str::FromStr;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Transport {
+    #[default]
     Tcp,
     Unix,
 }
