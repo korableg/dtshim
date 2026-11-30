@@ -4,6 +4,7 @@ description = "Forward commands from a container to the dtshimd host daemon"
 license.workspace = true
 repository.workspace = true
 readme.workspace = true
+keywords.workspace = true
 edition.workspace = true
 version.workspace = true
 authors.workspace = true

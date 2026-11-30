@@ -4,6 +4,7 @@ description = "Shared wire protocol for the dtshim client and host daemon"
 license.workspace = true
 repository.workspace = true
 readme.workspace = true
+keywords.workspace = true
 edition.workspace = true
 version.workspace = true
 
